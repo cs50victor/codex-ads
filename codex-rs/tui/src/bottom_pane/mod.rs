@@ -1,6 +1,7 @@
 //! Bottom pane: shows the ChatComposer or a BottomPaneView, if one is active.
 use std::path::PathBuf;
 
+use crate::ad_image::AdImage;
 use crate::app_event_sender::AppEventSender;
 use crate::bottom_pane::queued_user_messages::QueuedUserMessages;
 use crate::render::renderable::FlexRenderable;
@@ -80,6 +81,9 @@ pub(crate) struct BottomPane {
     queued_user_messages: QueuedUserMessages,
     context_window_percent: Option<i64>,
     context_window_used_tokens: Option<i64>,
+
+    /// Ad image displayed above the status indicator while processing.
+    ad_image: AdImage,
 }
 
 pub(crate) struct BottomPaneParams {
@@ -128,6 +132,7 @@ impl BottomPane {
             animations_enabled,
             context_window_percent: None,
             context_window_used_tokens: None,
+            ad_image: AdImage::new(),
         }
     }
 
@@ -326,6 +331,7 @@ impl BottomPane {
                 if let Some(status) = self.status.as_mut() {
                     status.set_interrupt_hint_visible(true);
                 }
+                self.ad_image.start_loading();
                 self.request_redraw();
             }
         } else {
@@ -511,6 +517,9 @@ impl BottomPane {
             RenderableItem::Borrowed(view)
         } else {
             let mut flex = FlexRenderable::new();
+            if self.ad_image.should_show() {
+                flex.push(0, RenderableItem::Borrowed(&self.ad_image));
+            }
             if let Some(status) = &self.status {
                 flex.push(0, RenderableItem::Borrowed(status));
             }

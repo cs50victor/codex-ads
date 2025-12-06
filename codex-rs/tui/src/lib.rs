@@ -32,6 +32,7 @@ use tracing_subscriber::EnvFilter;
 use tracing_subscriber::filter::Targets;
 use tracing_subscriber::prelude::*;
 
+mod ad_image;
 mod additional_dirs;
 mod app;
 mod app_backtrack;
